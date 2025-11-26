@@ -1,0 +1,98 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+
+// -------------------
+// USERS & REFERRALS
+// -------------------
+model User {
+  id        String     @id @default(uuid())
+  name      String
+  email     String     @unique
+  phone     String     @unique
+  code      String     @unique
+  points    Int        @default(0)
+  createdAt DateTime   @default(now())
+  referrals Referral[]
+  challenges Challenge[]
+  votes     Vote[]
+  payments  Payment[]
+  isQualified Boolean  @default(false)
+  isEliminated Boolean @default(false)
+}
+
+// Parrainage
+model Referral {
+  id         String   @id @default(uuid())
+  userId     String
+  referredId String
+  createdAt  DateTime @default(now())
+
+  user       User     @relation(fields: [userId], references: [id])
+}
+
+// -------------------
+// CHALLENGES (Phase 2)
+// -------------------
+model Challenge {
+  id            String   @id @default(uuid())
+  userId        String
+  tiktokUrl     String
+  likes         Int       @default(0)
+  creativityPts Int       @default(0)
+  verified      Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  
+  user          User      @relation(fields: [userId], references: [id])
+}
+
+// -------------------
+// VOTES (Phase 3)
+// -------------------
+model Vote {
+  id        String   @id @default(uuid())
+  userId    String
+  voterPhone String
+  amount     Int      // 100 FCFA par vote
+  createdAt  DateTime  @default(now())
+
+  user      User      @relation(fields: [userId], references: [id])
+}
+
+// -------------------
+// PAYMENTS
+// -------------------
+model Payment {
+  id        String   @id @default(uuid())
+  userId    String
+  type      String    // BONUS_TICKET / VOTE / OTHER
+  amount    Int
+  phone     String
+  status    String    @default("PENDING")
+  txId      String?
+  createdAt DateTime  @default(now())
+
+  user      User      @relation(fields: [userId], references: [id])
+}
+
+// -------------------
+// PHASE CONTROL
+// -------------------
+model Phase {
+  id        Int      @id
+  name      String
+  startDate DateTime
+  endDate   DateTime
+}
